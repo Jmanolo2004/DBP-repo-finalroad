@@ -29,14 +29,13 @@ public class BranchService {
         return branches.findByBusinessIdOrderByIdAsc(business.getId()).stream().map(this::toResponse).toList();
     }
 
-    /** Crea un local respetando el límite del plan (2, 5 o 15 locales). */
+    /** Crea un local respetando el límite del plan (1, 2 o sin límite). Los locales que ya existían se conservan siempre. */
     @Transactional
     public BranchResponse create(Business business, Map<String, Object> body) {
         Plans.Plan plan = Plans.of(business.getPlanId());
-        if (branches.countByBusinessId(business.getId()) >= plan.maxLocations()) {
-            boolean lastPlan = plan.equals(Plans.ALL.get(Plans.ALL.size() - 1));
-            throw ApiException.unprocessable("Límite de locales alcanzado: " + plan.name() + " permite hasta " + plan.maxLocations() + ". "
-                    + (lastPlan ? "Es el plan máximo disponible." : "Mejora tu plan en Configuración."));
+        if (!plan.unlimited() && branches.countByBusinessId(business.getId()) >= plan.maxLocations()) {
+            throw ApiException.unprocessable("Límite de locales alcanzado: " + plan.name() + " incluye " + plan.locationsLabel().split(",")[0] + ". "
+                    + "Mejora tu plan en Configuración" + ("crece".equals(plan.id()) ? " o escríbenos para ampliar tus sucursales." : "."));
         }
         Branch branch = new Branch();
         branch.setBusiness(business);

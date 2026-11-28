@@ -81,7 +81,8 @@ public final class EmailTemplates {
         return template == null ? "" : template.replace("{{nombre}}", first).replace("{{negocio}}", businessName == null ? "" : businessName);
     }
 
-    static String escape(String value) {
+    /** Escapa texto para insertarlo en HTML (también lo usa el Libro de Reclamaciones). */
+    public static String escape(String value) {
         if (value == null) return "";
         StringBuilder out = new StringBuilder(value.length());
         for (char ch : value.toCharArray()) {

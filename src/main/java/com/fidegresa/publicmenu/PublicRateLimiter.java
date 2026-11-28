@@ -35,7 +35,8 @@ public class PublicRateLimiter {
         MENU(60, Duration.ofMinutes(1)),
         FILE(120, Duration.ofMinutes(1)),
         WALLET(10, Duration.ofMinutes(10)),
-        SURVEY(10, Duration.ofMinutes(10));
+        SURVEY(10, Duration.ofMinutes(10)),
+        COMPLAINT(5, Duration.ofMinutes(30));
 
         final int max;
         final Duration window;
